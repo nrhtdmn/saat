@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sınav Saati</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0f0f0f; --card: #1a1a1a; --border: #2a2a2a;
+  --text: #f0f0f0; --muted: #666; --sub: #333;
+  --green: #4caf50; --red: #f44336; --yellow: #ff9800;
+}
+.light {
+  --bg: #f5f5f5; --card: #ffffff; --border: #e0e0e0;
+  --text: #111; --muted: #999; --sub: #ddd;
+}
+html, body { height: 100%; font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); transition: background 0.2s, color 0.2s; }
+
+/* SETUP */
+#setup { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 32px; width: 100%; max-width: 400px; }
+.card-title { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+.card-sub { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 11px; font-weight: 500; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.04em; }
+.field input, .field select { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: 'Inter', sans-serif; font-size: 14px; padding: 10px 12px; outline: none; transition: border-color 0.15s; }
+.field input:focus { border-color: var(--muted); }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.divider { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+.disp-label { font-size: 11px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
+.disp-options { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+.disp-opt { border: 1px solid var(--border); border-radius: 8px; padding: 10px 6px; text-align: center; font-size: 12px; font-weight: 500; cursor: pointer; color: var(--muted); transition: all 0.15s; user-select: none; }
+.disp-opt:hover { border-color: var(--muted); color: var(--text); }
+.disp-opt.sel { border-color: var(--text); color: var(--text); background: var(--border); }
+.top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.theme-btn { background: none; border: 1px solid var(--border); border-radius: 8px; color: var(--muted); font-size: 12px; padding: 6px 12px; cursor: pointer; transition: all 0.15s; }
+.theme-btn:hover { border-color: var(--muted); color: var(--text); }
+.btn-start { width: 100%; background: var(--text); color: var(--bg); border: none; border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; padding: 13px; cursor: pointer; transition: opacity 0.15s; }
+.btn-start:hover { opacity: 0.85; }
+
+/* EXAM */
+#exam { display: none; min-height: 100vh; flex-direction: column; }
+#exam.active { display: flex; }
+.exam-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 32px; border-bottom: 1px solid var(--border); }
+.exam-title { font-size: 15px; font-weight: 600; }
+.hdr-right { display: flex; gap: 8px; }
+.icon-btn { background: none; border: 1px solid var(--border); border-radius: 8px; color: var(--muted); font-size: 13px; padding: 7px 12px; cursor: pointer; transition: all 0.15s; }
+.icon-btn:hover { border-color: var(--muted); color: var(--text); }
+.exam-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 32px; gap: 6px; }
+.main-lbl { font-size: 12px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.main-val { font-family: 'JetBrains Mono', monospace; font-size: clamp(64px, 15vw, 148px); font-weight: 700; line-height: 1; letter-spacing: -0.02em; color: var(--text); }
+.main-val.green  { color: var(--green); }
+.main-val.red    { color: var(--red); }
+.main-val.yellow { color: var(--yellow); }
+.main-stat { font-size: 14px; color: var(--muted); margin-top: 4px; }
+.progress-wrap { padding: 0 32px 16px; }
+.prog-track { height: 2px; background: var(--border); border-radius: 1px; overflow: hidden; }
+.prog-fill { height: 100%; background: var(--muted); border-radius: 1px; transition: width 1s linear; width: 0%; }
+.exam-bottom { border-top: 1px solid var(--border); padding: 18px 32px; display: flex; justify-content: center; gap: 40px; }
+.bi { text-align: center; }
+.bi-lbl { font-size: 10px; color: var(--sub); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px; }
+.bi-val { font-family: 'JetBrains Mono', monospace; font-size: 17px; font-weight: 700; color: var(--muted); }
+.bi-val.hi { color: var(--text); }
+.zones { border-top: 1px solid var(--border); padding: 12px 32px; display: flex; justify-content: center; gap: 28px; flex-wrap: wrap; }
+.zi { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--sub); }
+.zdot { width: 6px; height: 6px; border-radius: 50%; background: var(--sub); }
+.zi.zred { color: var(--red); } .zi.zred .zdot { background: var(--red); }
+.zi.zgreen { color: var(--green); } .zi.zgreen .zdot { background: var(--green); }
+.zi.zyellow { color: var(--yellow); } .zi.zyellow .zdot { background: var(--yellow); }
+
+/* ENDED */
+#ended { display: none; position: fixed; inset: 0; background: var(--bg); flex-direction: column; align-items: center; justify-content: center; gap: 10px; z-index: 100; }
+#ended.show { display: flex; }
+.end-big { font-family: 'JetBrains Mono', monospace; font-size: clamp(36px, 7vw, 72px); font-weight: 700; color: var(--red); }
+.end-sub { font-size: 14px; color: var(--muted); }
+.end-btn { margin-top: 24px; background: var(--text); color: var(--bg); border: none; border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; padding: 12px 28px; cursor: pointer; }
+@media (max-width: 600px) {
+  .exam-header, .exam-bottom, .zones, .progress-wrap { padding-left: 20px; padding-right: 20px; }
+  .exam-main { padding: 30px 20px; }
+  .exam-bottom { gap: 20px; flex-wrap: wrap; }
+  .card { padding: 24px 20px; }
+}
+</style>
+</head>
+<body>
+
+<div id="setup">
+  <div class="card">
+    <div class="top-row">
+      <div>
+        <div class="card-title">Sınav Saati</div>
+        <div class="card-sub">Akıllı tahta zamanlayıcı</div>
+      </div>
+      <button class="theme-btn" id="themeBtn">☀ Açık</button>
+    </div>
+
+    <div class="field">
+      <label>Sınav adı</label>
+      <input type="text" id="examName" placeholder="örn. Matematik Sınavı">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>Başlama saati</label>
+        <input type="time" id="startTime">
+      </div>
+      <div class="field">
+        <label>Süre (dakika)</label>
+        <input type="number" id="duration" placeholder="90" min="10" max="300">
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>İlk çıkamaz (dk)</label>
+        <input type="number" id="nes" placeholder="30">
+      </div>
+      <div class="field">
+        <label>Son çıkamaz (dk)</label>
+        <input type="number" id="nee" placeholder="15">
+      </div>
+    </div>
+
+    <hr class="divider">
+
+    <div class="disp-label">Ana gösterim</div>
+    <div class="disp-options">
+      <div class="disp-opt sel" data-v="remaining">Kalan süre</div>
+      <div class="disp-opt" data-v="clock">Saat</div>
+      <div class="disp-opt" data-v="elapsed">Geçen süre</div>
+    </div>
+
+    <button class="btn-start" onclick="startExam()">Başlat</button>
+  </div>
+</div>
+
+<div id="exam">
+  <div class="exam-header">
+    <div class="exam-title" id="dispName">Sınav</div>
+    <div class="hdr-right">
+      <button class="icon-btn" id="themeBtnE">☀</button>
+      <button class="icon-btn" onclick="toggleFS()" title="F">⛶</button>
+      <button class="icon-btn" onclick="goBack()">← Geri</button>
+    </div>
+  </div>
+
+  <div class="exam-main">
+    <div class="main-lbl" id="mLbl">Kalan Süre</div>
+    <div class="main-val" id="mVal">--:--</div>
+    <div class="main-stat" id="mStat">—</div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="prog-track"><div class="prog-fill" id="pFill"></div></div>
+  </div>
+
+  <div class="exam-bottom">
+    <div class="bi"><div class="bi-lbl">Saat</div><div class="bi-val" id="bClock">--:--</div></div>
+    <div class="bi"><div class="bi-lbl">Kalan</div><div class="bi-val hi" id="bRem">--:--</div></div>
+    <div class="bi"><div class="bi-lbl">Geçen</div><div class="bi-val" id="bElap">--:--</div></div>
+    <div class="bi"><div class="bi-lbl">Bitiş</div><div class="bi-val" id="bEnd">--:--</div></div>
+  </div>
+
+  <div class="zones">
+    <div class="zi" id="z1"><div class="zdot"></div><span id="z1t">İlk 30 dk çıkılamaz</span></div>
+    <div class="zi" id="z2"><div class="zdot"></div><span>Çıkılabilir<br><span id="exitRange" style="font-family:'JetBrains Mono',monospace;font-size:11px;opacity:0.6;"></span></span></div>
+    <div class="zi" id="z3"><div class="zdot"></div><span id="z3t">Son 15 dk çıkılamaz</span></div>
+  </div>
+</div>
+
+<div id="ended">
+  <div class="end-big">Süre Doldu</div>
+  <div class="end-sub" id="endSub">—</div>
+  <button class="end-btn" onclick="goBack()">Yeni Sınav</button>
+</div>
+
+<script>
+let data=null, timer=null, dark=true, disp='remaining';
+
+function applyTheme(d){
+  dark=d; document.body.classList.toggle('light',!d);
+  document.getElementById('themeBtn').textContent=d?'☀ Açık':'☾ Koyu';
+  document.getElementById('themeBtnE').textContent=d?'☀':'☾';
+}
+document.getElementById('themeBtn').onclick=()=>applyTheme(!dark);
+document.getElementById('themeBtnE').onclick=()=>applyTheme(!dark);
+
+document.querySelectorAll('.disp-opt').forEach(el=>{
+  el.addEventListener('click',()=>{
+    document.querySelectorAll('.disp-opt').forEach(x=>x.classList.remove('sel'));
+    el.classList.add('sel'); disp=el.dataset.v;
+  });
+});
+
+function toggleFS(){
+  if(!document.fullscreenElement) document.documentElement.requestFullscreen();
+  else document.exitFullscreen();
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='f'||e.key==='F') toggleFS();
+  if(e.key==='t'||e.key==='T') applyTheme(!dark);
+});
+
+function pad(n){return String(n).padStart(2,'0');}
+function fmtMs(ms){
+  if(ms<=0)return'00:00';
+  const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sc=s%60;
+  return h>0?`${pad(h)}:${pad(m)}:${pad(sc)}`:`${pad(m)}:${pad(sc)}`;
+}
+function fmtShort(d){return d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});}
+function fmtSec(d){return d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});}
+
+function startExam(){
+  const name=document.getElementById('examName').value.trim()||'Sınav';
+  const sv=document.getElementById('startTime').value;
+  if(!sv){alert('Başlama saatini girin.');return;}
+  const dur=parseInt(document.getElementById('duration').value)||90;
+  const nes=parseInt(document.getElementById('nes').value)||0;
+  const nee=parseInt(document.getElementById('nee').value)||0;
+  const t=new Date();const[h,m]=sv.split(':').map(Number);
+  const sMs=new Date(t.getFullYear(),t.getMonth(),t.getDate(),h,m,0).getTime();
+  data={name,sMs,eMs:sMs+dur*60000,dur,nes,nee};
+  document.getElementById('dispName').textContent=name;
+  document.getElementById('bEnd').textContent=fmtShort(new Date(data.eMs));
+  document.getElementById('z1t').textContent=`İlk ${nes} dk çıkılamaz`;
+  document.getElementById('z3t').textContent=`Son ${nee} dk çıkılamaz`;
+  const exitFrom=new Date(sMs+nes*60000);
+  const exitTo=new Date(sMs+(dur-nee)*60000);
+  document.getElementById('exitRange').textContent=`${fmtShort(exitFrom)} – ${fmtShort(exitTo)}`;
+  document.getElementById('setup').style.display='none';
+  document.getElementById('exam').classList.add('active');
+  tick(); if(timer)clearInterval(timer); timer=setInterval(tick,1000);
+}
+
+function goBack(){
+  clearInterval(timer);
+  document.getElementById('exam').classList.remove('active');
+  document.getElementById('ended').classList.remove('show');
+  document.getElementById('setup').style.display='flex';
+  if(document.fullscreenElement)document.exitFullscreen();
+}
+
+function setZone(n){
+  const cls={1:'zred',2:'zgreen',3:'zyellow'};
+  [1,2,3].forEach(i=>{const el=document.getElementById('z'+i);el.className='zi';if(i===n)el.classList.add(cls[i]);});
+}
+
+function tick(){
+  if(!data)return;
+  const now=Date.now(),{sMs,eMs,dur,nes,nee}=data;
+  const totalMs=eMs-sMs,elapsed=now-sMs,remaining=eMs-now;
+  const nd=new Date(now);
+  document.getElementById('bClock').textContent=fmtShort(nd);
+  document.getElementById('bRem').textContent=now<sMs?fmtMs(totalMs):(now>=eMs?'00:00':fmtMs(remaining));
+  document.getElementById('bElap').textContent=elapsed>0&&now<eMs?fmtMs(elapsed):(now>=eMs?fmtMs(totalMs):'00:00');
+
+  if(now>=eMs){
+    document.getElementById('ended').classList.add('show');
+    document.getElementById('endSub').textContent=`${data.name} • ${fmtShort(new Date(eMs))} itibarıyla sona erdi`;
+    clearInterval(timer);return;
+  }
+
+  if(now>=sMs&&now<eMs){
+    const pct=Math.min(100,(elapsed/totalMs)*100);
+    document.getElementById('pFill').style.width=pct+'%';
+  }
+
+  let mLbl='',mVal='',mCls='',mStat='';
+
+  if(now<sMs){
+    mLbl='Sınav Başlayana Kadar';mVal=fmtMs(sMs-now);mCls='';
+    mStat='Başlangıç: '+fmtShort(new Date(sMs));setZone(null);
+  } else {
+    const nesMs=nes*60000,neeMs=totalMs-nee*60000;
+    const inFirst=elapsed<nesMs&&nes>0,inLast=elapsed>=neeMs&&nee>0;
+    if(inFirst)setZone(1);else if(inLast)setZone(3);else setZone(2);
+    const remMin=remaining/60000;
+    if(disp==='remaining'){
+      mLbl='Kalan Süre';mVal=fmtMs(remaining);
+      mCls=inFirst||inLast?'red':(remMin<=10?'yellow':'green');
+      mStat=Math.ceil(remMin)+' dakika kaldı';
+    } else if(disp==='clock'){
+      mLbl='Saat';mVal=fmtSec(nd);mCls='';
+      mStat='Bitiş: '+fmtShort(new Date(eMs));
+    } else {
+      mLbl='Geçen Süre';mVal=fmtMs(elapsed);mCls='';
+      mStat=Math.floor(elapsed/60000)+' dakika geçti';
+    }
+  }
+  document.getElementById('mLbl').textContent=mLbl;
+  document.getElementById('mVal').textContent=mVal;
+  document.getElementById('mVal').className='main-val '+mCls;
+  document.getElementById('mStat').textContent=mStat;
+}
+
+window.addEventListener('load',()=>{
+  const n=new Date();n.setMinutes(n.getMinutes()+1);
+  document.getElementById('startTime').value=`${pad(n.getHours())}:${pad(n.getMinutes())}`;
+  document.getElementById('duration').value=90;
+  document.getElementById('nes').value=30;
+  document.getElementById('nee').value=15;
+});
+</script>
+</body>
+</html>
