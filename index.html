@@ -2,122 +2,160 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Sınav Saati</title>
+<meta name="description" content="Akıllı tahta, tablet ve telefon için sınav zamanlayıcısı">
+<meta name="theme-color" content="#0f0f0f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sınav Saati">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
   --bg: #0f0f0f; --card: #1a1a1a; --border: #2a2a2a;
-  --text: #f0f0f0; --muted: #666; --sub: #333;
+  --text: #f0f0f0; --muted: #8a8a8a; --sub: #5c5c5c;
   --green: #4caf50; --red: #f44336; --yellow: #ff9800;
+  --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 .light {
   --bg: #f5f5f5; --card: #ffffff; --border: #e0e0e0;
-  --text: #111; --muted: #999; --sub: #ddd;
+  --text: #111; --muted: #6b6b6b; --sub: #9a9a9a;
 }
-html, body { height: 100%; font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); transition: background 0.2s, color 0.2s; }
+html, body { height: 100%; font-family: var(--sans); background: var(--bg); color: var(--text); transition: background 0.2s, color 0.2s; -webkit-tap-highlight-color: transparent; }
+body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+button { font-family: var(--sans); }
 
 /* SETUP */
-#setup { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
-.card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 32px; width: 100%; max-width: 400px; }
+#setup { min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 32px; width: 100%; max-width: 420px; }
 .card-title { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
-.card-sub { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+.card-sub { font-size: 13px; color: var(--muted); }
 .field { margin-bottom: 14px; }
 .field label { display: block; font-size: 11px; font-weight: 500; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.04em; }
-.field input, .field select { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: 'Inter', sans-serif; font-size: 14px; padding: 10px 12px; outline: none; transition: border-color 0.15s; }
+.field input { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: var(--sans); font-size: 16px; padding: 10px 12px; outline: none; transition: border-color 0.15s; }
 .field input:focus { border-color: var(--muted); }
+.field input.bad { border-color: var(--red); }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .divider { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
 .disp-label { font-size: 11px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
-.disp-options { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 20px; }
-.disp-opt { border: 1px solid var(--border); border-radius: 8px; padding: 10px 6px; text-align: center; font-size: 12px; font-weight: 500; cursor: pointer; color: var(--muted); transition: all 0.15s; user-select: none; }
+.disp-options { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+.disp-opt { border: 1px solid var(--border); border-radius: 8px; padding: 10px 6px; text-align: center; font-size: 12px; font-weight: 500; cursor: pointer; color: var(--muted); transition: all 0.15s; user-select: none; background: none; }
 .disp-opt:hover { border-color: var(--muted); color: var(--text); }
 .disp-opt.sel { border-color: var(--text); color: var(--text); background: var(--border); }
-.top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-.theme-btn { background: none; border: 1px solid var(--border); border-radius: 8px; color: var(--muted); font-size: 12px; padding: 6px 12px; cursor: pointer; transition: all 0.15s; }
+.top-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; gap: 12px; }
+.theme-btn { background: none; border: 1px solid var(--border); border-radius: 8px; color: var(--muted); font-size: 12px; padding: 6px 12px; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
 .theme-btn:hover { border-color: var(--muted); color: var(--text); }
-.btn-start { width: 100%; background: var(--text); color: var(--bg); border: none; border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 14px; font-weight: 600; padding: 13px; cursor: pointer; transition: opacity 0.15s; }
+.toggle { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 20px; cursor: pointer; user-select: none; }
+.toggle input { width: 18px; height: 18px; accent-color: var(--green); cursor: pointer; }
+.err { color: var(--red); font-size: 12px; min-height: 16px; margin: -6px 0 10px; }
+.btn-start { width: 100%; background: var(--text); color: var(--bg); border: none; border-radius: 8px; font-size: 14px; font-weight: 600; padding: 13px; cursor: pointer; transition: opacity 0.15s; }
 .btn-start:hover { opacity: 0.85; }
+.btn-install { width: 100%; margin-top: 10px; background: none; color: var(--text); border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-weight: 500; padding: 11px; cursor: pointer; display: none; }
+.btn-install.show { display: block; }
+.wake { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); margin-top: 14px; justify-content: center; }
+.wake .wdot { width: 6px; height: 6px; border-radius: 50%; background: var(--sub); }
+.wake.on .wdot { background: var(--green); }
+.wake.off .wdot { background: var(--yellow); }
+.hint { font-size: 11px; color: var(--sub); text-align: center; margin-top: 8px; }
 
 /* EXAM */
-#exam { display: none; min-height: 100vh; flex-direction: column; }
+#exam { display: none; min-height: 100vh; min-height: 100dvh; flex-direction: column; }
 #exam.active { display: flex; }
-.exam-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 32px; border-bottom: 1px solid var(--border); }
-.exam-title { font-size: 15px; font-weight: 600; }
-.hdr-right { display: flex; gap: 8px; }
+.exam-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 32px; border-bottom: 1px solid var(--border); gap: 12px; }
+.exam-title { font-size: 15px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
+.exam-title .wdot { width: 6px; height: 6px; border-radius: 50%; background: var(--sub); flex: none; }
+.exam-title .wdot.on { background: var(--green); }
+.hdr-right { display: flex; gap: 8px; flex: none; }
 .icon-btn { background: none; border: 1px solid var(--border); border-radius: 8px; color: var(--muted); font-size: 13px; padding: 7px 12px; cursor: pointer; transition: all 0.15s; }
 .icon-btn:hover { border-color: var(--muted); color: var(--text); }
-.exam-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 32px; gap: 6px; }
+.exam-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 32px; gap: 6px; text-align: center; }
 .main-lbl { font-size: 12px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-.main-val { font-family: 'JetBrains Mono', monospace; font-size: clamp(64px, 15vw, 148px); font-weight: 700; line-height: 1; letter-spacing: -0.02em; color: var(--text); }
+.main-val { font-family: var(--mono); font-size: clamp(64px, 15vw, 148px); font-weight: 700; line-height: 1; letter-spacing: -0.02em; color: var(--text); font-variant-numeric: tabular-nums; }
 .main-val.green  { color: var(--green); }
 .main-val.red    { color: var(--red); }
 .main-val.yellow { color: var(--yellow); }
 .main-stat { font-size: 14px; color: var(--muted); margin-top: 4px; }
 .progress-wrap { padding: 0 32px 16px; }
-.prog-track { height: 2px; background: var(--border); border-radius: 1px; overflow: hidden; }
-.prog-fill { height: 100%; background: var(--muted); border-radius: 1px; transition: width 1s linear; width: 0%; }
+.prog-track { height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.prog-fill { height: 100%; background: var(--muted); border-radius: 2px; transition: width 1s linear; width: 0%; }
 .exam-bottom { border-top: 1px solid var(--border); padding: 18px 32px; display: flex; justify-content: center; gap: 40px; }
 .bi { text-align: center; }
 .bi-lbl { font-size: 10px; color: var(--sub); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px; }
-.bi-val { font-family: 'JetBrains Mono', monospace; font-size: 17px; font-weight: 700; color: var(--muted); }
+.bi-val { font-family: var(--mono); font-size: 17px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
 .bi-val.hi { color: var(--text); }
 .zones { border-top: 1px solid var(--border); padding: 12px 32px; display: flex; justify-content: center; gap: 28px; flex-wrap: wrap; }
 .zi { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--sub); }
-.zdot { width: 6px; height: 6px; border-radius: 50%; background: var(--sub); }
+.zi[hidden] { display: none; }
+.zdot { width: 6px; height: 6px; border-radius: 50%; background: var(--sub); flex: none; }
 .zi.zred { color: var(--red); } .zi.zred .zdot { background: var(--red); }
 .zi.zgreen { color: var(--green); } .zi.zgreen .zdot { background: var(--green); }
 .zi.zyellow { color: var(--yellow); } .zi.zyellow .zdot { background: var(--yellow); }
+.exit-range { font-family: var(--mono); font-size: 11px; opacity: 0.7; }
 
 /* ENDED */
-#ended { display: none; position: fixed; inset: 0; background: var(--bg); flex-direction: column; align-items: center; justify-content: center; gap: 10px; z-index: 100; }
+#ended { display: none; position: fixed; inset: 0; background: var(--bg); flex-direction: column; align-items: center; justify-content: center; gap: 10px; z-index: 100; padding: 24px; text-align: center; }
 #ended.show { display: flex; }
-.end-big { font-family: 'JetBrains Mono', monospace; font-size: clamp(36px, 7vw, 72px); font-weight: 700; color: var(--red); }
+.end-big { font-family: var(--mono); font-size: clamp(36px, 7vw, 72px); font-weight: 700; color: var(--red); }
 .end-sub { font-size: 14px; color: var(--muted); }
-.end-btn { margin-top: 24px; background: var(--text); color: var(--bg); border: none; border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600; padding: 12px 28px; cursor: pointer; }
+.end-btn { margin-top: 24px; background: var(--text); color: var(--bg); border: none; border-radius: 8px; font-size: 13px; font-weight: 600; padding: 12px 28px; cursor: pointer; }
+
 @media (max-width: 600px) {
   .exam-header, .exam-bottom, .zones, .progress-wrap { padding-left: 20px; padding-right: 20px; }
+  .exam-header { padding-top: 12px; padding-bottom: 12px; }
+  .icon-btn { padding: 7px 10px; }
   .exam-main { padding: 30px 20px; }
   .exam-bottom { gap: 20px; flex-wrap: wrap; }
   .card { padding: 24px 20px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .exam-main { padding: 12px 20px; }
+  .main-val { font-size: clamp(56px, 22vh, 148px); }
+  .exam-bottom, .zones { padding-top: 10px; padding-bottom: 10px; }
 }
 </style>
 </head>
 <body>
 
 <div id="setup">
-  <div class="card">
+  <form class="card" id="setupForm" novalidate>
     <div class="top-row">
       <div>
         <div class="card-title">Sınav Saati</div>
         <div class="card-sub">Akıllı tahta zamanlayıcı</div>
       </div>
-      <button class="theme-btn" id="themeBtn">☀ Açık</button>
+      <button type="button" class="theme-btn" id="themeBtn">☀ Açık</button>
     </div>
 
     <div class="field">
-      <label>Sınav adı</label>
-      <input type="text" id="examName" placeholder="örn. Matematik Sınavı">
+      <label for="examName">Sınav adı</label>
+      <input type="text" id="examName" placeholder="örn. Matematik Sınavı" autocomplete="off" maxlength="80">
     </div>
     <div class="field-row">
       <div class="field">
-        <label>Başlama saati</label>
+        <label for="startTime">Başlama saati</label>
         <input type="time" id="startTime">
       </div>
       <div class="field">
-        <label>Süre (dakika)</label>
-        <input type="number" id="duration" placeholder="90" min="10" max="300">
+        <label for="duration">Süre (dakika)</label>
+        <input type="number" id="duration" placeholder="90" min="1" max="600" inputmode="numeric">
       </div>
     </div>
     <div class="field-row">
       <div class="field">
-        <label>İlk çıkamaz (dk)</label>
-        <input type="number" id="nes" placeholder="30">
+        <label for="nes">İlk çıkamaz (dk)</label>
+        <input type="number" id="nes" placeholder="30" min="0" inputmode="numeric">
       </div>
       <div class="field">
-        <label>Son çıkamaz (dk)</label>
-        <input type="number" id="nee" placeholder="15">
+        <label for="nee">Son çıkamaz (dk)</label>
+        <input type="number" id="nee" placeholder="15" min="0" inputmode="numeric">
       </div>
     </div>
 
@@ -125,22 +163,29 @@ html, body { height: 100%; font-family: 'Inter', sans-serif; background: var(--b
 
     <div class="disp-label">Ana gösterim</div>
     <div class="disp-options">
-      <div class="disp-opt sel" data-v="remaining">Kalan süre</div>
-      <div class="disp-opt" data-v="clock">Saat</div>
-      <div class="disp-opt" data-v="elapsed">Geçen süre</div>
+      <button type="button" class="disp-opt sel" data-v="remaining">Kalan süre</button>
+      <button type="button" class="disp-opt" data-v="clock">Saat</button>
+      <button type="button" class="disp-opt" data-v="elapsed">Geçen süre</button>
     </div>
 
-    <button class="btn-start" onclick="startExam()">Başlat</button>
-  </div>
+    <label class="toggle"><span>Sesli uyarılar (bölge geçişleri, son 10 dk, bitiş)</span><input type="checkbox" id="soundOn" checked></label>
+
+    <div class="err" id="err"></div>
+    <button type="submit" class="btn-start">Başlat</button>
+    <button type="button" class="btn-install" id="installBtn">Uygulamayı yükle</button>
+    <div class="wake" id="wakeInfo"><span class="wdot"></span><span id="wakeTxt">Ekran açık tutma hazırlanıyor…</span></div>
+    <div class="hint">Kısayollar: F tam ekran · T tema · + 5 dk ekle</div>
+  </form>
 </div>
 
 <div id="exam">
   <div class="exam-header">
-    <div class="exam-title" id="dispName">Sınav</div>
+    <div class="exam-title"><span class="wdot" id="wakeDot" title="Ekran açık tutma"></span><span id="dispName">Sınav</span></div>
     <div class="hdr-right">
-      <button class="icon-btn" id="themeBtnE">☀</button>
-      <button class="icon-btn" onclick="toggleFS()" title="F">⛶</button>
-      <button class="icon-btn" onclick="goBack()">← Geri</button>
+      <button class="icon-btn" id="addBtn" title="Süreye 5 dakika ekle (+)">+5 dk</button>
+      <button class="icon-btn" id="themeBtnE" title="Tema (T)">☀</button>
+      <button class="icon-btn" id="fsBtn" title="Tam ekran (F)">⛶</button>
+      <button class="icon-btn" id="backBtn">← Geri</button>
     </div>
   </div>
 
@@ -158,12 +203,13 @@ html, body { height: 100%; font-family: 'Inter', sans-serif; background: var(--b
     <div class="bi"><div class="bi-lbl">Saat</div><div class="bi-val" id="bClock">--:--</div></div>
     <div class="bi"><div class="bi-lbl">Kalan</div><div class="bi-val hi" id="bRem">--:--</div></div>
     <div class="bi"><div class="bi-lbl">Geçen</div><div class="bi-val" id="bElap">--:--</div></div>
+    <div class="bi"><div class="bi-lbl">Başlangıç</div><div class="bi-val" id="bStart">--:--</div></div>
     <div class="bi"><div class="bi-lbl">Bitiş</div><div class="bi-val" id="bEnd">--:--</div></div>
   </div>
 
   <div class="zones">
     <div class="zi" id="z1"><div class="zdot"></div><span id="z1t">İlk 30 dk çıkılamaz</span></div>
-    <div class="zi" id="z2"><div class="zdot"></div><span>Çıkılabilir<br><span id="exitRange" style="font-family:'JetBrains Mono',monospace;font-size:11px;opacity:0.6;"></span></span></div>
+    <div class="zi" id="z2"><div class="zdot"></div><span>Çıkılabilir <span class="exit-range" id="exitRange"></span></span></div>
     <div class="zi" id="z3"><div class="zdot"></div><span id="z3t">Son 15 dk çıkılamaz</span></div>
   </div>
 </div>
@@ -171,135 +217,330 @@ html, body { height: 100%; font-family: 'Inter', sans-serif; background: var(--b
 <div id="ended">
   <div class="end-big">Süre Doldu</div>
   <div class="end-sub" id="endSub">—</div>
-  <button class="end-btn" onclick="goBack()">Yeni Sınav</button>
+  <button class="end-btn" id="newBtn">Yeni Sınav</button>
 </div>
 
 <script>
-let data=null, timer=null, dark=true, disp='remaining';
+const $ = id => document.getElementById(id);
+const LS_SETTINGS = 'sinavSaati.settings';
+const LS_ACTIVE = 'sinavSaati.active';
+const MIN = 60000;
 
-function applyTheme(d){
-  dark=d; document.body.classList.toggle('light',!d);
-  document.getElementById('themeBtn').textContent=d?'☀ Açık':'☾ Koyu';
-  document.getElementById('themeBtnE').textContent=d?'☀':'☾';
-}
-document.getElementById('themeBtn').onclick=()=>applyTheme(!dark);
-document.getElementById('themeBtnE').onclick=()=>applyTheme(!dark);
+let data = null, timer = null, dark = true, disp = 'remaining', soundOn = true;
+let lastZone = null, warned10 = false;
 
-document.querySelectorAll('.disp-opt').forEach(el=>{
-  el.addEventListener('click',()=>{
-    document.querySelectorAll('.disp-opt').forEach(x=>x.classList.remove('sel'));
-    el.classList.add('sel'); disp=el.dataset.v;
+/* ---------- Kalıcı ayarlar ---------- */
+function loadJSON(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } }
+function saveJSON(k,v){ try { v==null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+function saveSettings(){
+  saveJSON(LS_SETTINGS, {
+    dark, disp, soundOn,
+    name: $('examName').value, duration: $('duration').value, nes: $('nes').value, nee: $('nee').value
   });
-});
+}
 
+/* ---------- Tema ---------- */
+function applyTheme(d){
+  dark = d; document.body.classList.toggle('light', !d);
+  $('themeBtn').textContent = d ? '☀ Açık' : '☾ Koyu';
+  $('themeBtnE').textContent = d ? '☀' : '☾';
+  document.querySelector('meta[name="theme-color"]').content = d ? '#0f0f0f' : '#f5f5f5';
+  saveSettings();
+}
+$('themeBtn').onclick = () => applyTheme(!dark);
+$('themeBtnE').onclick = () => applyTheme(!dark);
+
+function selectDisp(v){
+  disp = v;
+  document.querySelectorAll('.disp-opt').forEach(x => x.classList.toggle('sel', x.dataset.v === v));
+}
+document.querySelectorAll('.disp-opt').forEach(el => el.addEventListener('click', () => { selectDisp(el.dataset.v); saveSettings(); }));
+$('soundOn').addEventListener('change', e => { soundOn = e.target.checked; if (soundOn) unlockAudio(); saveSettings(); });
+
+/* ---------- Tam ekran ---------- */
 function toggleFS(){
-  if(!document.fullscreenElement) document.documentElement.requestFullscreen();
-  else document.exitFullscreen();
+  const el = document.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  const exit = document.exitFullscreen || document.webkitExitFullscreen;
+  const cur = document.fullscreenElement || document.webkitFullscreenElement;
+  try {
+    if (!cur && req) { const p = req.call(el); if (p && p.catch) p.catch(()=>{}); }
+    else if (cur && exit) { const p = exit.call(document); if (p && p.catch) p.catch(()=>{}); }
+  } catch(e){}
 }
-document.addEventListener('keydown',e=>{
-  if(e.key==='f'||e.key==='F') toggleFS();
-  if(e.key==='t'||e.key==='T') applyTheme(!dark);
+$('fsBtn').onclick = toggleFS;
+if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) $('fsBtn').style.display = 'none';
+
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'f' || e.key === 'F') toggleFS();
+  else if (e.key === 't' || e.key === 'T') applyTheme(!dark);
+  else if ((e.key === '+' || e.key === '=') && data) addTime(5);
 });
 
-function pad(n){return String(n).padStart(2,'0');}
-function fmtMs(ms){
-  if(ms<=0)return'00:00';
-  const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sc=s%60;
-  return h>0?`${pad(h)}:${pad(m)}:${pad(sc)}`:`${pad(m)}:${pad(sc)}`;
+/* ---------- Ekran asla kapanmasın (Wake Lock + yedek) ---------- */
+let wakeLock = null, fallbackVideo = null;
+function setWakeUI(state){ // 'on' | 'off' | 'pending'
+  const info = $('wakeInfo');
+  info.classList.toggle('on', state === 'on');
+  info.classList.toggle('off', state === 'off');
+  $('wakeTxt').textContent = state === 'on' ? 'Ekran açık tutuluyor'
+    : state === 'off' ? 'Ekranı açık tutmak için ekrana bir kez dokunun' : 'Ekran açık tutma hazırlanıyor…';
+  $('wakeDot').classList.toggle('on', state === 'on');
 }
-function fmtShort(d){return d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});}
-function fmtSec(d){return d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});}
+function wakeHeld(){ return (wakeLock && !wakeLock.released) || (fallbackVideo && !fallbackVideo.paused); }
 
-function startExam(){
-  const name=document.getElementById('examName').value.trim()||'Sınav';
-  const sv=document.getElementById('startTime').value;
-  if(!sv){alert('Başlama saatini girin.');return;}
-  const dur=parseInt(document.getElementById('duration').value)||90;
-  const nes=parseInt(document.getElementById('nes').value)||0;
-  const nee=parseInt(document.getElementById('nee').value)||0;
-  const t=new Date();const[h,m]=sv.split(':').map(Number);
-  const sMs=new Date(t.getFullYear(),t.getMonth(),t.getDate(),h,m,0).getTime();
-  data={name,sMs,eMs:sMs+dur*60000,dur,nes,nee};
-  document.getElementById('dispName').textContent=name;
-  document.getElementById('bEnd').textContent=fmtShort(new Date(data.eMs));
-  document.getElementById('z1t').textContent=`İlk ${nes} dk çıkılamaz`;
-  document.getElementById('z3t').textContent=`Son ${nee} dk çıkılamaz`;
-  const exitFrom=new Date(sMs+nes*60000);
-  const exitTo=new Date(sMs+(dur-nee)*60000);
-  document.getElementById('exitRange').textContent=`${fmtShort(exitFrom)} – ${fmtShort(exitTo)}`;
-  document.getElementById('setup').style.display='none';
-  document.getElementById('exam').classList.add('active');
-  tick(); if(timer)clearInterval(timer); timer=setInterval(tick,1000);
+async function keepAwake(){
+  if (document.visibilityState !== 'visible') return;
+  if (wakeHeld()) { setWakeUI('on'); return; }
+  if ('wakeLock' in navigator) {
+    try {
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => { setWakeUI('off'); if (document.visibilityState === 'visible') setTimeout(keepAwake, 500); });
+      setWakeUI('on'); return;
+    } catch(e) { /* kullanıcı etkileşimi gerekebilir; yedeğe geç */ }
+  }
+  startFallback();
 }
+// Wake Lock API olmayan / reddeden tarayıcılar için: sessiz, görünmez döngü video
+function startFallback(){
+  try {
+    if (!fallbackVideo) {
+      const c = document.createElement('canvas'); c.width = c.height = 2;
+      const ctx = c.getContext('2d'); let f = 0;
+      setInterval(() => { ctx.fillStyle = (f++ % 2) ? '#000' : '#010101'; ctx.fillRect(0,0,2,2); }, 1000);
+      if (!c.captureStream) { setWakeUI('off'); return; }
+      const v = document.createElement('video');
+      v.muted = true; v.playsInline = true; v.loop = true;
+      v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.setAttribute('aria-hidden','true');
+      v.style.cssText = 'position:fixed;width:1px;height:1px;opacity:0.01;pointer-events:none;left:0;top:0;';
+      v.srcObject = c.captureStream(1);
+      document.body.appendChild(v);
+      fallbackVideo = v;
+    }
+    const p = fallbackVideo.play();
+    if (p && p.then) p.then(() => setWakeUI('on')).catch(() => setWakeUI('off'));
+  } catch(e) { setWakeUI('off'); }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { keepAwake(); tick(); } });
+['pointerdown','keydown','touchstart'].forEach(ev => document.addEventListener(ev, () => { if (!wakeHeld()) keepAwake(); unlockAudio(); }, { passive: true }));
+setInterval(() => { if (!wakeHeld()) keepAwake(); }, 15000);
+
+/* ---------- Ses ---------- */
+let audioCtx = null;
+function unlockAudio(){
+  if (!soundOn) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  } catch(e){}
+}
+function beep(times = 1, freq = 880, len = 0.18){
+  if (!soundOn || !audioCtx) return;
+  for (let i = 0; i < times; i++) {
+    const t0 = audioCtx.currentTime + i * (len + 0.12);
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.4, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
+    o.connect(g).connect(audioCtx.destination); o.start(t0); o.stop(t0 + len + 0.02);
+  }
+}
+
+/* ---------- Yardımcılar ---------- */
+function pad(n){ return String(n).padStart(2,'0'); }
+function fmtMs(ms){
+  if (ms <= 0) return '00:00';
+  const s = Math.floor(ms/1000), h = Math.floor(s/3600), m = Math.floor((s%3600)/60), sc = s%60;
+  return h > 0 ? `${pad(h)}:${pad(m)}:${pad(sc)}` : `${pad(m)}:${pad(sc)}`;
+}
+function fmtShort(d){ return d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}); }
+function fmtSec(d){ return d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
+function intVal(id, def){ const v = parseInt($(id).value, 10); return Number.isFinite(v) ? v : def; }
+
+/* ---------- Sınav akışı ---------- */
+function showError(msg, ids = []){
+  $('err').textContent = msg || '';
+  document.querySelectorAll('.field input').forEach(i => i.classList.toggle('bad', ids.includes(i.id)));
+}
+
+function startExam(e){
+  if (e) e.preventDefault();
+  unlockAudio(); keepAwake();
+  const name = $('examName').value.trim() || 'Sınav';
+  const sv = $('startTime').value;
+  const dur = intVal('duration', 90), nes = intVal('nes', 0), nee = intVal('nee', 0);
+  if (!sv) return showError('Başlama saatini girin.', ['startTime']);
+  if (dur < 1 || dur > 600) return showError('Süre 1–600 dakika arasında olmalı.', ['duration']);
+  if (nes < 0 || nee < 0) return showError('Çıkamaz süreleri negatif olamaz.', ['nes','nee']);
+  if (nes + nee > dur) return showError('İlk + son çıkamaz süreleri toplamı sınav süresini aşamaz.', ['nes','nee']);
+  showError('');
+
+  const t = new Date(); const [h, m] = sv.split(':').map(Number);
+  let sMs = new Date(t.getFullYear(), t.getMonth(), t.getDate(), h, m, 0).getTime();
+  // Gece yarısını aşan girişler: 12 saatten eski bir saat girildiyse yarın kabul et
+  if (sMs < Date.now() - 12*60*MIN) sMs += 24*60*MIN;
+
+  data = { name, sMs, eMs: sMs + dur*MIN, dur, nes, nee };
+  saveSettings();
+  openExam();
+}
+
+function openExam(){
+  saveJSON(LS_ACTIVE, data);
+  lastZone = null; warned10 = false;
+  const { sMs, eMs, nes, nee, dur } = data;
+  $('dispName').textContent = data.name;
+  document.title = data.name + ' · Sınav Saati';
+  $('bStart').textContent = fmtShort(new Date(sMs));
+  $('bEnd').textContent = fmtShort(new Date(eMs));
+  $('z1t').textContent = `İlk ${nes} dk çıkılamaz`;
+  $('z3t').textContent = `Son ${nee} dk çıkılamaz`;
+  $('z1').hidden = nes === 0;
+  $('z3').hidden = nee === 0;
+  $('exitRange').textContent = `${fmtShort(new Date(sMs + nes*MIN))} – ${fmtShort(new Date(sMs + (dur - nee)*MIN))}`;
+  $('pFill').style.transition = 'none'; $('pFill').style.width = '0%';
+  requestAnimationFrame(() => { $('pFill').style.transition = ''; });
+  $('setup').style.display = 'none';
+  $('ended').classList.remove('show');
+  $('exam').classList.add('active');
+  schedule();
+}
+
+function addTime(min){
+  if (!data) return;
+  data.eMs += min*MIN; data.dur += min;
+  if ((data.eMs - Date.now()) / MIN > 10) warned10 = false;
+  saveJSON(LS_ACTIVE, data);
+  $('bEnd').textContent = fmtShort(new Date(data.eMs));
+  $('exitRange').textContent = `${fmtShort(new Date(data.sMs + data.nes*MIN))} – ${fmtShort(new Date(data.sMs + (data.dur - data.nee)*MIN))}`;
+  tick();
+}
+$('addBtn').onclick = () => addTime(5);
 
 function goBack(){
-  clearInterval(timer);
-  document.getElementById('exam').classList.remove('active');
-  document.getElementById('ended').classList.remove('show');
-  document.getElementById('setup').style.display='flex';
-  if(document.fullscreenElement)document.exitFullscreen();
+  if (data && Date.now() < data.eMs && Date.now() >= data.sMs && !confirm('Sınav devam ediyor. Zamanlayıcı durdurulsun mu?')) return;
+  clearTimeout(timer); timer = null; data = null;
+  saveJSON(LS_ACTIVE, null);
+  document.title = 'Sınav Saati';
+  $('exam').classList.remove('active');
+  $('ended').classList.remove('show');
+  $('setup').style.display = 'flex';
+  setDefaultStart();
+  if (document.fullscreenElement || document.webkitFullscreenElement) toggleFS();
+}
+$('backBtn').onclick = goBack;
+$('newBtn').onclick = goBack;
+$('setupForm').addEventListener('submit', startExam);
+
+// Saniye sınırına hizalı zamanlayıcı (kayma olmaz)
+function schedule(){
+  clearTimeout(timer);
+  if (!data) return;
+  tick();
+  if (data && Date.now() < data.eMs) timer = setTimeout(schedule, 1000 - (Date.now() % 1000) + 15);
 }
 
 function setZone(n){
-  const cls={1:'zred',2:'zgreen',3:'zyellow'};
-  [1,2,3].forEach(i=>{const el=document.getElementById('z'+i);el.className='zi';if(i===n)el.classList.add(cls[i]);});
+  const cls = {1:'zred', 2:'zgreen', 3:'zyellow'};
+  [1,2,3].forEach(i => { const el = $('z'+i); el.classList.remove('zred','zgreen','zyellow'); if (i === n) el.classList.add(cls[i]); });
+  if (lastZone !== null && n !== lastZone && n) beep(n === 2 ? 2 : 3, n === 2 ? 1046 : 740);
+  lastZone = n;
 }
 
 function tick(){
-  if(!data)return;
-  const now=Date.now(),{sMs,eMs,dur,nes,nee}=data;
-  const totalMs=eMs-sMs,elapsed=now-sMs,remaining=eMs-now;
-  const nd=new Date(now);
-  document.getElementById('bClock').textContent=fmtShort(nd);
-  document.getElementById('bRem').textContent=now<sMs?fmtMs(totalMs):(now>=eMs?'00:00':fmtMs(remaining));
-  document.getElementById('bElap').textContent=elapsed>0&&now<eMs?fmtMs(elapsed):(now>=eMs?fmtMs(totalMs):'00:00');
+  if (!data) return;
+  const now = Date.now(), { sMs, eMs, nes, nee } = data;
+  const totalMs = eMs - sMs, elapsed = now - sMs, remaining = eMs - now;
+  const nd = new Date(now);
+  $('bClock').textContent = fmtShort(nd);
+  $('bRem').textContent = now < sMs ? fmtMs(totalMs) : (now >= eMs ? '00:00' : fmtMs(remaining));
+  $('bElap').textContent = elapsed > 0 && now < eMs ? fmtMs(elapsed) : (now >= eMs ? fmtMs(totalMs) : '00:00');
 
-  if(now>=eMs){
-    document.getElementById('ended').classList.add('show');
-    document.getElementById('endSub').textContent=`${data.name} • ${fmtShort(new Date(eMs))} itibarıyla sona erdi`;
-    clearInterval(timer);return;
-  }
-
-  if(now>=sMs&&now<eMs){
-    const pct=Math.min(100,(elapsed/totalMs)*100);
-    document.getElementById('pFill').style.width=pct+'%';
-  }
-
-  let mLbl='',mVal='',mCls='',mStat='';
-
-  if(now<sMs){
-    mLbl='Sınav Başlayana Kadar';mVal=fmtMs(sMs-now);mCls='';
-    mStat='Başlangıç: '+fmtShort(new Date(sMs));setZone(null);
-  } else {
-    const nesMs=nes*60000,neeMs=totalMs-nee*60000;
-    const inFirst=elapsed<nesMs&&nes>0,inLast=elapsed>=neeMs&&nee>0;
-    if(inFirst)setZone(1);else if(inLast)setZone(3);else setZone(2);
-    const remMin=remaining/60000;
-    if(disp==='remaining'){
-      mLbl='Kalan Süre';mVal=fmtMs(remaining);
-      mCls=inFirst||inLast?'red':(remMin<=10?'yellow':'green');
-      mStat=Math.ceil(remMin)+' dakika kaldı';
-    } else if(disp==='clock'){
-      mLbl='Saat';mVal=fmtSec(nd);mCls='';
-      mStat='Bitiş: '+fmtShort(new Date(eMs));
-    } else {
-      mLbl='Geçen Süre';mVal=fmtMs(elapsed);mCls='';
-      mStat=Math.floor(elapsed/60000)+' dakika geçti';
+  if (now >= eMs){
+    if (!$('ended').classList.contains('show')) {
+      $('ended').classList.add('show');
+      $('endSub').textContent = `${data.name} • ${fmtShort(new Date(eMs))} itibarıyla sona erdi`;
+      document.title = 'Süre Doldu · ' + data.name;
+      if (now - eMs < 5000) beep(4, 660, 0.4);
     }
+    clearTimeout(timer); return;
   }
-  document.getElementById('mLbl').textContent=mLbl;
-  document.getElementById('mVal').textContent=mVal;
-  document.getElementById('mVal').className='main-val '+mCls;
-  document.getElementById('mStat').textContent=mStat;
+
+  $('pFill').style.width = (now >= sMs ? Math.min(100, (elapsed/totalMs)*100) : 0) + '%';
+
+  let mLbl = '', mVal = '', mCls = '', mStat = '';
+  if (now < sMs){
+    mLbl = 'Sınav Başlayana Kadar'; mVal = fmtMs(sMs - now);
+    mStat = 'Başlangıç: ' + fmtShort(new Date(sMs)); setZone(null);
+  } else {
+    const inFirst = nes > 0 && elapsed < nes*MIN;
+    const inLast = nee > 0 && remaining <= nee*MIN;
+    setZone(inFirst ? 1 : inLast ? 3 : 2);
+    const remMin = remaining / MIN;
+    if (remMin <= 10 && !warned10) { warned10 = true; if (remMin > 9.9) beep(1, 880, 0.3); }
+    if (disp === 'remaining'){
+      mLbl = 'Kalan Süre'; mVal = fmtMs(remaining);
+      mCls = inFirst || inLast ? 'red' : (remMin <= 10 ? 'yellow' : 'green');
+      mStat = Math.ceil(remMin) + ' dakika kaldı';
+    } else if (disp === 'clock'){
+      mLbl = 'Saat'; mVal = fmtSec(nd);
+      mStat = 'Bitiş: ' + fmtShort(new Date(eMs)) + ' · ' + Math.ceil(remMin) + ' dk kaldı';
+    } else {
+      mLbl = 'Geçen Süre'; mVal = fmtMs(elapsed);
+      mStat = Math.floor(elapsed/MIN) + ' dakika geçti';
+    }
+    document.title = fmtMs(remaining) + ' · ' + data.name;
+  }
+  $('mLbl').textContent = mLbl;
+  $('mVal').textContent = mVal;
+  $('mVal').className = 'main-val ' + mCls;
+  $('mStat').textContent = mStat;
 }
 
-window.addEventListener('load',()=>{
-  const n=new Date();n.setMinutes(n.getMinutes()+1);
-  document.getElementById('startTime').value=`${pad(n.getHours())}:${pad(n.getMinutes())}`;
-  document.getElementById('duration').value=90;
-  document.getElementById('nes').value=30;
-  document.getElementById('nee').value=15;
-});
+function setDefaultStart(){
+  const n = new Date(); n.setMinutes(n.getMinutes() + 1);
+  $('startTime').value = `${pad(n.getHours())}:${pad(n.getMinutes())}`;
+}
+
+/* ---------- Başlangıç ---------- */
+(function init(){
+  const s = loadJSON(LS_SETTINGS) || {};
+  $('examName').value = s.name || '';
+  $('duration').value = s.duration || 90;
+  $('nes').value = s.nes != null && s.nes !== '' ? s.nes : 30;
+  $('nee').value = s.nee != null && s.nee !== '' ? s.nee : 15;
+  soundOn = s.soundOn !== false; $('soundOn').checked = soundOn;
+  selectDisp(s.disp || 'remaining');
+  applyTheme(s.dark !== false);
+  setDefaultStart();
+  ['examName','duration','nes','nee'].forEach(id => $(id).addEventListener('change', saveSettings));
+
+  // Sayfa yenilense / uygulama kapanıp açılsa bile devam eden sınavı geri yükle
+  const a = loadJSON(LS_ACTIVE);
+  if (a && a.eMs && Date.now() < a.eMs + 60*MIN) { data = a; openExam(); }
+  else saveJSON(LS_ACTIVE, null);
+
+  setWakeUI('pending');
+  keepAwake();
+})();
+
+/* ---------- PWA ---------- */
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('installBtn').classList.add('show'); });
+$('installBtn').onclick = async () => {
+  if (!installEvt) return;
+  installEvt.prompt();
+  try { await installEvt.userChoice; } catch(e){}
+  installEvt = null; $('installBtn').classList.remove('show');
+};
+window.addEventListener('appinstalled', () => $('installBtn').classList.remove('show'));
 </script>
 </body>
 </html>
